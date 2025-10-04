@@ -129,11 +129,40 @@ export const mastra = new Mastra({
           const messageId = triggerInfo.payload.message.message_id;
           const chatType = triggerInfo.payload.message.chat.type;
           const text = triggerInfo.payload.message.text || "";
+          const messageEntities = triggerInfo.payload.message.entities || [];
           
           const isDirectMessage = chatType === "private";
-          const isMention = text.includes("@") || isDirectMessage;
           
-          if (!isDirectMessage && !isMention) {
+          let isMention = false;
+          if (!isDirectMessage) {
+            const botToken = process.env.TELEGRAM_BOT_TOKEN;
+            let usernameResolved = false;
+            
+            if (botToken) {
+              try {
+                const getMeResponse = await fetch(`https://api.telegram.org/bot${botToken}/getMe`);
+                const getMeData = await getMeResponse.json();
+                if (getMeData.ok) {
+                  const botUsername = getMeData.result.username;
+                  isMention = text.includes(`@${botUsername}`);
+                  usernameResolved = true;
+                  logger?.info("📝 [Telegram Trigger] Bot mention check", { botUsername, isMention });
+                }
+              } catch (error) {
+                logger?.error("❌ [Telegram Trigger] Error checking bot username", { error: format(error) });
+              }
+            }
+            
+            if (!usernameResolved) {
+              logger?.info("📝 [Telegram Trigger] Username not resolved, using mention entity fallback");
+              const hasMentionEntity = messageEntities.some((entity: any) => entity.type === "mention");
+              isMention = hasMentionEntity;
+            }
+          }
+          
+          const shouldRespond = isDirectMessage || isMention;
+          
+          if (!shouldRespond) {
             logger?.info("📝 [Telegram Trigger] Ignoring non-mention group message");
             return;
           }
@@ -143,6 +172,7 @@ export const mastra = new Mastra({
             messageId, 
             chatType,
             isDirectMessage,
+            isMention,
           });
 
           const run = await mastra.getWorkflow("executiveSecretaryWorkflow").createRunAsync();
