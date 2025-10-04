@@ -32,7 +32,7 @@ export const googleDocsTool = createTool({
     logger?.info('📝 [Google Docs Tool] Starting execution', { action: context.action });
 
     try {
-      const integration = mastra?.getIntegration("connection:conn_google-docs_01K6QMGHHCBYJK67TXMV38W53Y");
+      const integration = (mastra as any)?.getIntegration("connection:conn_google-docs_01K6QMGHHCBYJK67TXMV38W53Y");
       
       if (!integration) {
         logger?.error('❌ [Google Docs Tool] Integration not found');

@@ -38,7 +38,7 @@ export const googleCalendarTool = createTool({
     logger?.info('🗓️ [Google Calendar Tool] Starting execution', { action: context.action });
 
     try {
-      const integration = mastra?.getIntegration("connection:conn_google-calendar_01K6QMC73PAFADS58QCM7STBK2");
+      const integration = (mastra as any)?.getIntegration("connection:conn_google-calendar_01K6QMC73PAFADS58QCM7STBK2");
       
       if (!integration) {
         logger?.error('❌ [Google Calendar Tool] Integration not found');

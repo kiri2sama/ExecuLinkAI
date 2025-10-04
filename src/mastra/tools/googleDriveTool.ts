@@ -39,7 +39,7 @@ export const googleDriveTool = createTool({
     logger?.info('📁 [Google Drive Tool] Starting execution', { action: context.action });
 
     try {
-      const integration = mastra?.getIntegration("connection:conn_google-drive_01K6QMD8JWHDVM6K1V6CXQQFFN");
+      const integration = (mastra as any)?.getIntegration("connection:conn_google-drive_01K6QMD8JWHDVM6K1V6CXQQFFN");
       
       if (!integration) {
         logger?.error('❌ [Google Drive Tool] Integration not found');

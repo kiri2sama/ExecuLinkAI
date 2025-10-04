@@ -40,7 +40,7 @@ export const gmailTool = createTool({
     logger?.info('📧 [Gmail Tool] Starting execution', { action: context.action });
 
     try {
-      const integration = mastra?.getIntegration("connection:conn_google-mail_01K6QMFSDE7035TXBXN9GDKT7E");
+      const integration = (mastra as any)?.getIntegration("connection:conn_google-mail_01K6QMFSDE7035TXBXN9GDKT7E");
       
       if (!integration) {
         logger?.error('❌ [Gmail Tool] Integration not found');
